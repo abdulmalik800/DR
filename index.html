@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حجز موعد طبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep:   #0d2b5e;
+    --blue-mid:    #1a4a8a;
+    --blue-light:  #2563eb;
+    --teal:        #0ea5e9;
+    --teal-soft:   #38bdf8;
+    --teal-pale:   #e0f7ff;
+    --white:       #ffffff;
+    --gray-50:     #f8fafc;
+    --gray-100:    #f1f5f9;
+    --gray-300:    #cbd5e1;
+    --gray-500:    #64748b;
+    --gray-700:    #334155;
+    --green:       #10b981;
+    --green-light: #d1fae5;
+    --red:         #ef4444;
+    --red-light:   #fee2e2;
+    --gold:        #f59e0b;
+    --radius-sm:   8px;
+    --radius-md:   16px;
+    --radius-lg:   24px;
+    --radius-xl:   32px;
+    --shadow-sm:   0 2px 8px rgba(13,43,94,.10);
+    --shadow-md:   0 8px 32px rgba(13,43,94,.15);
+    --shadow-lg:   0 20px 60px rgba(13,43,94,.20);
+    --glass-bg:    rgba(255,255,255,.72);
+    --glass-blur:  blur(20px);
+    --glass-border:1px solid rgba(255,255,255,.55);
+    --transition:  all .35s cubic-bezier(.4,0,.2,1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d2b5e 0%, #1a4a8a 35%, #0e7490 70%, #0d2b5e 100%);
+    background-attachment: fixed;
+    color: var(--gray-700);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── Ambient background orbs ── */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: float 12s ease-in-out infinite;
+  }
+  .bg-orb-1 { width: 500px; height: 500px; background: rgba(14,165,233,.25); top: -120px; right: -100px; animation-delay: 0s; }
+  .bg-orb-2 { width: 400px; height: 400px; background: rgba(37,99,235,.20); bottom: 0; left: -80px; animation-delay: -5s; }
+  .bg-orb-3 { width: 300px; height: 300px; background: rgba(16,185,129,.18); top: 45%; left: 50%; animation-delay: -3s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%       { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* ── Particles ── */
+  #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(1); opacity: .6; }
+    100% { transform: translateY(-110vh) scale(.2); opacity: 0; }
+  }
+
+  /* ── Layout ── */
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    width: 100%;
+    max-width: 680px;
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown .7s ease both;
+  }
+  .header-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: 28px 32px 22px;
+    box-shadow: var(--shadow-md);
+  }
+  .doctor-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue-mid), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: 0 4px 20px rgba(14,165,233,.4);
+    font-size: 36px;
+  }
+  .doctor-name {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--blue-deep);
+    letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+  .doctor-specialty {
+    font-size: .92rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-top: 4px;
+    letter-spacing: .3px;
+  }
+  .header-divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--blue-light), var(--teal));
+    border-radius: 99px;
+    margin: 12px auto 0;
+  }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 28px;
+    animation: fadeDown .7s .1s ease both;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .step-label {
+    font-size: .82rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.85);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .step-count {
+    font-size: .78rem;
+    color: rgba(255,255,255,.65);
+    font-weight: 600;
+  }
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,.2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-soft));
+    border-radius: 99px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 12px var(--teal);
+  }
+  .steps-dots {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 0 2px;
+  }
+  .dot-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem;
+    font-weight: 700;
+    transition: var(--transition);
+    border: 2px solid rgba(255,255,255,.3);
+    color: rgba(255,255,255,.5);
+    background: rgba(255,255,255,.1);
+  }
+  .dot.active {
+    background: var(--teal);
+    border-color: var(--teal-soft);
+    color: white;
+    box-shadow: 0 0 16px rgba(14,165,233,.6);
+    transform: scale(1.1);
+  }
+  .dot.done {
+    background: var(--green);
+    border-color: #34d399;
+    color: white;
+  }
+  .dot-label {
+    font-size: .68rem;
+    color: rgba(255,255,255,.6);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .dot-item.active .dot-label { color: var(--teal-soft); }
+  .dot-item.done .dot-label   { color: #34d399; }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: 36px 32px;
+    box-shadow: var(--shadow-lg);
+    animation: fadeUp .5s ease both;
+  }
+  @media (max-width: 520px) {
+    .card { padding: 24px 18px; }
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--blue-deep);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue-light), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    box-shadow: 0 4px 12px rgba(14,165,233,.35);
+    flex-shrink: 0;
+  }
+  .card-subtitle {
+    font-size: .85rem;
+    color: var(--gray-500);
+    margin-bottom: 28px;
+    margin-right: 46px;
+  }
+
+  /* ── Form ── */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+    margin-bottom: 6px;
+    letter-spacing: .2px;
+  }
+  .field label span.req { color: var(--red); margin-right: 2px; }
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    font-family: 'Cairo', sans-serif;
+    font-size: .93rem;
+    color: var(--gray-700);
+    background: var(--white);
+    transition: var(--transition);
+    outline: none;
+    resize: vertical;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(14,165,233,.15);
+    background: #f0fbff;
+  }
+  .field textarea { min-height: 90px; }
+  .field .err-msg {
+    font-size: .76rem;
+    color: var(--red);
+    margin-top: 5px;
+    display: none;
+    font-weight: 600;
+  }
+  .field.has-error input,
+  .field.has-error textarea { border-color: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+  .field.has-error .err-msg { display: block; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: var(--radius-sm);
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    letter-spacing: .3px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue-light), var(--teal));
+    color: white;
+    box-shadow: 0 4px 18px rgba(14,165,233,.4);
+    width: 100%;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(14,165,233,.55);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-back {
+    background: transparent;
+    color: var(--blue-mid);
+    border: 1.5px solid var(--gray-300);
+    padding: 10px 20px;
+    font-size: .85rem;
+  }
+  .btn-back:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-pale); }
+  .btn-confirm {
+    background: linear-gradient(135deg, var(--green), #059669);
+    color: white;
+    box-shadow: 0 4px 18px rgba(16,185,129,.4);
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 15px 28px;
+  }
+  .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(16,185,129,.55); }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-direction: row-reverse;
+  }
+  .btn-row .btn-primary { flex: 1; }
+
+  /* ── Calendar ── */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .cal-month {
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+  }
+  .day-names {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .day-name {
+    text-align: center;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    padding: 4px 0;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: var(--transition);
+    position: relative;
+    gap: 3px;
+    min-height: 52px;
+  }
+  .cal-day .day-num { font-size: .88rem; font-weight: 700; }
+  .cal-day .day-badge {
+    font-size: .6rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 99px;
+    line-height: 1.4;
+  }
+  .cal-day.empty { cursor: default; }
+  .cal-day.available {
+    background: var(--green-light);
+    color: #065f46;
+    border-color: #a7f3d0;
+  }
+  .cal-day.available:hover {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+    transform: scale(1.06);
+    box-shadow: 0 4px 14px rgba(16,185,129,.35);
+  }
+  .cal-day.available .day-badge { background: rgba(6,95,70,.15); color: #065f46; }
+  .cal-day.available:hover .day-badge { background: rgba(255,255,255,.25); color: white; }
+  .cal-day.booked {
+    background: var(--red-light);
+    color: #991b1b;
+    cursor: not-allowed;
+    border-color: #fecaca;
+    opacity: .75;
+  }
+  .cal-day.booked .day-badge { background: rgba(153,27,27,.12); color: #991b1b; }
+  .cal-day.past {
+    background: var(--gray-100);
+    color: var(--gray-300);
+    cursor: not-allowed;
+    border-color: transparent;
+  }
+  .cal-day.selected {
+    background: linear-gradient(135deg, var(--blue-light), var(--teal)) !important;
+    color: white !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 20px rgba(14,165,233,.45);
+    transform: scale(1.08) !important;
+  }
+  .cal-day.selected .day-badge { background: rgba(255,255,255,.25); color: white; }
+  .cal-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .76rem;
+    color: var(--gray-500);
+    font-weight: 600;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .legend-dot.a { background: var(--green); }
+  .legend-dot.b { background: var(--red); }
+
+  /* ── Time slots ── */
+  .selected-date-banner {
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+    color: white;
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: .9rem;
+  }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+  }
+  .slot {
+    padding: 12px 8px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: var(--transition);
+  }
+  .slot.available {
+    background: var(--teal-pale);
+    color: #0369a1;
+    border-color: #bae6fd;
+  }
+  .slot.available:hover {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(14,165,233,.3);
+  }
+  .slot.taken {
+    background: var(--gray-100);
+    color: var(--gray-300);
+    cursor: not-allowed;
+  }
+  .slot.selected {
+    background: linear-gradient(135deg, var(--blue-light), var(--teal)) !important;
+    color: white !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 16px rgba(14,165,233,.4);
+    transform: translateY(-2px);
+  }
+  .slot-tag {
+    font-size: .65rem;
+    margin-top: 3px;
+    font-weight: 600;
+    opacity: .8;
+  }
+
+  /* ── Summary / confirmation ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 420px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .summary-item.full { grid-column: 1 / -1; }
+  .summary-item .s-label {
+    font-size: .72rem;
+    color: var(--gray-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 4px;
+  }
+  .summary-item .s-value {
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+  }
+  .datetime-highlight {
+    background: linear-gradient(135deg, var(--blue-deep), var(--teal));
+    color: white;
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .datetime-highlight .dh-icon { font-size: 24px; }
+  .datetime-highlight .dh-date { font-size: 1rem; font-weight: 800; }
+  .datetime-highlight .dh-time { font-size: .85rem; opacity: .85; margin-top: 2px; font-weight: 600; }
+
+  /* ── Success screen ── */
+  #step-success { display: none; }
+  .success-wrap {
+    text-align: center;
+    padding: 12px 0;
+  }
+  .checkmark-circle {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #059669);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 30px rgba(16,185,129,.45);
+    animation: popIn .6s cubic-bezier(.175,.885,.32,1.275) both;
+    font-size: 44px;
+  }
+  .success-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+  .success-msg {
+    font-size: .9rem;
+    color: var(--gray-500);
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto 20px;
+  }
+  .ref-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-deep);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 99px;
+    font-size: .88rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(13,43,94,.3);
+  }
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px; height: 14px;
+    border-radius: 2px;
+    animation: confettiFall linear both;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+    80%  { transform: scale(1.1) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Step visibility ── */
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp .45s ease both; }
+
+  /* ── Footer ── */
+  .page-footer {
+    margin-top: 32px;
+    text-align: center;
+    color: rgba(255,255,255,.45);
+    font-size: .75rem;
+    font-weight: 600;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 99px; }
+
+  /* ── Notification toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--blue-deep);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 99px;
+    font-size: .85rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .4s;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Ambient background -->
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+<div id="particles"></div>
+<div class="confetti-container" id="confettiBox"></div>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-card">
+      <div class="doctor-avatar">🩺</div>
+      <div class="doctor-name">د. أحمد السالم</div>
+      <div class="doctor-specialty">أخصائي طب الأسرة والرعاية الأولية</div>
+      <div class="header-divider"></div>
+    </div>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span class="step-label" id="stepLabel">بيانات المريض</span>
+      <span class="step-count" id="stepCount">الخطوة 1 من 4</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:25%"></div>
+    </div>
+    <div class="steps-dots">
+      <div class="dot-item active" id="dot-1">
+        <div class="dot active">1</div>
+        <span class="dot-label">البيانات</span>
+      </div>
+      <div class="dot-item" id="dot-2">
+        <div class="dot">2</div>
+        <span class="dot-label">اليوم</span>
+      </div>
+      <div class="dot-item" id="dot-3">
+        <div class="dot">3</div>
+        <span class="dot-label">الوقت</span>
+      </div>
+      <div class="dot-item" id="dot-4">
+        <div class="dot">4</div>
+        <span class="dot-label">التأكيد</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ STEP 1 — Patient Info ════════════ -->
+  <div class="card step active" id="step-1">
+    <div class="card-title">
+      <div class="card-title-icon">👤</div>
+      بيانات المريض
+    </div>
+    <p class="card-subtitle">يرجى تعبئة البيانات الأساسية لإتمام الحجز</p>
+
+    <div class="field" id="f-name">
+      <label>الاسم الكامل <span class="req">*</span></label>
+      <input type="text" id="inp-name" placeholder="مثال: محمد عبدالله الأحمد" autocomplete="name" />
+      <span class="err-msg">يرجى إدخال الاسم الكامل</span>
+    </div>
+
+    <div class="field" id="f-age">
+      <label>العمر (بالسنوات) <span class="req">*</span></label>
+      <input type="number" id="inp-age" placeholder="مثال: 35" min="1" max="120" />
+      <span class="err-msg">يرجى إدخال عمر صحيح (1 – 120)</span>
+    </div>
+
+    <div class="field" id="f-phone">
+      <label>رقم الهاتف <span class="req">*</span></label>
+      <input type="tel" id="inp-phone" placeholder="05XXXXXXXX" maxlength="15" dir="ltr" />
+      <span class="err-msg">يرجى إدخال رقم هاتف صحيح</span>
+    </div>
+
+    <div class="field" id="f-reason">
+      <label>سبب الزيارة / الحالة الطبية <span class="req">*</span></label>
+      <textarea id="inp-reason" placeholder="صف حالتك أو الأعراض التي تعاني منها بإيجاز…"></textarea>
+      <span class="err-msg">يرجى وصف سبب الزيارة</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep2()">
+        التالي &nbsp;←
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════ STEP 2 — Select Day ════════════ -->
+  <div class="card step" id="step-2">
+    <div class="card-title">
+      <div class="card-title-icon">📅</div>
+      اختر اليوم
+    </div>
+    <p class="card-subtitle">المواعيد المتاحة للأسبوعين القادمين</p>
+
+    <div class="cal-header">
+      <span class="cal-month" id="calMonth"></span>
+    </div>
+    <div class="day-names">
+      <div class="day-name">أحد</div>
+      <div class="day-name">إثن</div>
+      <div class="day-name">ثلا</div>
+      <div class="day-name">أرب</div>
+      <div class="day-name">خمي</div>
+      <div class="day-name">جمع</div>
+      <div class="day-name">سبت</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="legend-item"><div class="legend-dot a"></div> متاح</div>
+      <div class="legend-item"><div class="legend-dot b"></div> محجوز بالكامل</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnStep3" onclick="goStep3()" disabled style="opacity:.5;cursor:not-allowed;">
+        التالي &nbsp;←
+      </button>
+      <button class="btn btn-back" onclick="goBack(1)">← رجوع</button>
+    </div>
+  </div>
+
+  <!-- ════════════ STEP 3 — Select Time ════════════ -->
+  <div class="card step" id="step-3">
+    <div class="card-title">
+      <div class="card-title-icon">🕐</div>
+      اختر الوقت
+    </div>
+    <p class="card-subtitle">اختر الوقت المناسب من الأوقات المتاحة</p>
+
+    <div class="selected-date-banner" id="selectedDateBanner">
+      📅 &nbsp; <span id="selectedDateText"></span>
+    </div>
+
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnStep4" onclick="goStep4()" disabled style="opacity:.5;cursor:not-allowed;">
+        التالي &nbsp;←
+      </button>
+      <button class="btn btn-back" onclick="goBack(2)">← رجوع</button>
+    </div>
+  </div>
+
+  <!-- ════════════ STEP 4 — Confirm ════════════ -->
+  <div class="card step" id="step-4">
+    <div class="card-title">
+      <div class="card-title-icon">✅</div>
+      تأكيد الحجز
+    </div>
+    <p class="card-subtitle">راجع بياناتك قبل تأكيد الموعد</p>
+
+    <div class="datetime-highlight">
+      <span class="dh-icon">🗓️</span>
+      <div>
+        <div class="dh-date" id="confirmDate"></div>
+        <div class="dh-time" id="confirmTime"></div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="s-label">الاسم الكامل</div>
+        <div class="s-value" id="sum-name">—</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">العمر</div>
+        <div class="s-value" id="sum-age">—</div>
+      </div>
+      <div class="summary-item">
+        <div class="s-label">رقم الهاتف</div>
+        <div class="s-value" id="sum-phone">—</div>
+      </div>
+      <div class="summary-item full">
+        <div class="s-label">سبب الزيارة</div>
+        <div class="s-value" id="sum-reason">—</div>
+      </div>
+    </div>
+
+    <button class="btn btn-confirm" onclick="confirmBooking()">
+      🎉 &nbsp; تأكيد الحجز
+    </button>
+    <div style="margin-top:12px;">
+      <button class="btn btn-back" style="width:100%;text-align:center;" onclick="goBack(3)">← تعديل</button>
+    </div>
+  </div>
+
+  <!-- ════════════ SUCCESS ════════════ -->
+  <div class="card" id="step-success">
+    <div class="success-wrap">
+      <div class="checkmark-circle">✓</div>
+      <div class="success-title">تم الحجز بنجاح!</div>
+      <p class="success-msg">
+        تم حجز موعدك بنجاح!<br />
+        سيتم التواصل معك على رقم الهاتف المسجل لتأكيد الموعد.
+      </p>
+      <div class="ref-badge">
+        🔖 &nbsp; رقم الحجز: <span id="refNum"></span>
+      </div>
+      <div class="summary-grid" style="text-align:right;">
+        <div class="summary-item">
+          <div class="s-label">المريض</div>
+          <div class="s-value" id="suc-name">—</div>
+        </div>
+        <div class="summary-item">
+          <div class="s-label">الهاتف</div>
+          <div class="s-value" id="suc-phone">—</div>
+        </div>
+        <div class="summary-item full">
+          <div class="s-label">الموعد</div>
+          <div class="s-value" id="suc-datetime">—</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="resetAll()">
+        📋 &nbsp; حجز موعد جديد
+      </button>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    عيادة د. أحمد السالم &nbsp;·&nbsp; جميع الحقوق محفوظة © 2025
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA & STATE
+// ═══════════════════════════════════════════════
+
+// Days offset from today: true = available, false = fully booked
+// Index 0 = today, 1 = tomorrow, etc.
+const AVAILABILITY = {
+  0: false, // today — no same-day bookings
+  1: true,
+  2: true,
+  3: false,
+  4: true,
+  5: true,
+  6: false, // Friday
+  7: false, // Saturday (clinic closed)
+  8: true,
+  9: true,
+  10: false,
+  11: true,
+  12: true,
+  13: false,
+};
+
+// Time slots per day-of-week pattern (0=Sun … 6=Sat)
+// true = available, false = taken
+const SLOT_PATTERNS = {
+  A: { // normal day
+    '9:00 صباحاً':  true,
+    '9:30 صباحاً':  false,
+    '10:00 صباحاً': true,
+    '10:30 صباحاً': true,
+    '11:00 صباحاً': false,
+    '11:30 صباحاً': true,
+    '12:00 ظهراً':  false,
+    '4:00 مساءً':   true,
+    '4:30 مساءً':   false,
+    '5:00 مساءً':   true,
+    '5:30 مساءً':   true,
+    '6:00 مساءً':   false,
+  },
+  B: { // busier day
+    '9:00 صباحاً':  false,
+    '9:30 صباحاً':  true,
+    '10:00 صباحاً': false,
+    '10:30 صباحاً': false,
+    '11:00 صباحاً': true,
+    '11:30 صباحاً': false,
+    '4:00 مساءً':   true,
+    '4:30 مساءً':   true,
+    '5:00 مساءً':   false,
+    '5:30 مساءً':   true,
+    '6:00 مساءً':   true,
+  },
+};
+
+// Per-offset slot pattern assignment
+const SLOT_MAP = { 1:'A',2:'B',4:'A',5:'B',8:'A',9:'B',11:'A',12:'B' };
+
+const state = {
+  step: 1,
+  name: '', age: '', phone: '', reason: '',
+  selectedOffset: null,
+  selectedDate: null,
+  selectedSlot: null,
+};
+
+const STEP_LABELS = ['بيانات المريض', 'اختيار اليوم', 'اختيار الوقت', 'تأكيد الحجز'];
+const STEP_PERCENTAGES = [25, 50, 75, 100];
+
+// ═══════════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════════
+(function initParticles() {
+  const box = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.width = p.style.height = (Math.random() * 3 + 2) + 'px';
+    p.style.animationDuration = (Math.random() * 18 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    box.appendChild(p);
+  }
+})();
+
+// ═══════════════════════════════════════════════
+//  PROGRESS
+// ═══════════════════════════════════════════════
+function updateProgress(step) {
+  document.getElementById('progressFill').style.width = STEP_PERCENTAGES[step - 1] + '%';
+  document.getElementById('stepLabel').textContent = STEP_LABELS[step - 1];
+  document.getElementById('stepCount').textContent = `الخطوة ${step} من 4`;
+  for (let i = 1; i <= 4; i++) {
+    const di = document.getElementById(`dot-${i}`);
+    const dot = di.querySelector('.dot');
+    di.classList.remove('active', 'done');
+    dot.classList.remove('active', 'done');
+    if (i < step) {
+      di.classList.add('done'); dot.classList.add('done'); dot.textContent = '✓';
+    } else if (i === step) {
+      di.classList.add('active'); dot.classList.add('active'); dot.textContent = i;
+    } else {
+      dot.textContent = i;
+    }
+  }
+}
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(`step-${n}`);
+  if (el) el.classList.add('active');
+  document.getElementById('progressWrap').style.display = n === 'success' ? 'none' : '';
+  updateProgress(typeof n === 'number' ? n : 4);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+//  VALIDATION
+// ═══════════════════════════════════════════════
+function setErr(fieldId, hasErr) {
+  const el = document.getElementById(fieldId);
+  if (hasErr) el.classList.add('has-error');
+  else el.classList.remove('has-error');
+}
+
+function validateStep1() {
+  const name   = document.getElementById('inp-name').value.trim();
+  const age    = parseInt(document.getElementById('inp-age').value);
+  const phone  = document.getElementById('inp-phone').value.trim();
+  const reason = document.getElementById('inp-reason').value.trim();
+
+  let ok = true;
+
+  if (name.length < 3) { setErr('f-name', true); ok = false; } else setErr('f-name', false);
+  if (!age || age < 1 || age > 120) { setErr('f-age', true); ok = false; } else setErr('f-age', false);
+  if (!/^[0-9\+\-\s]{7,15}$/.test(phone)) { setErr('f-phone', true); ok = false; } else setErr('f-phone', false);
+  if (reason.length < 5) { setErr('f-reason', true); ok = false; } else setErr('f-reason', false);
+
+  if (ok) {
+    state.name   = name;
+    state.age    = age;
+    state.phone  = phone;
+    state.reason = reason;
+  }
+  return ok;
+}
+
+// ═══════════════════════════════════════════════
+//  CALENDAR
+// ═══════════════════════════════════════════════
+const ARABIC_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const ARABIC_DAYS_LONG = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+function formatDateArabic(date) {
+  return `${ARABIC_DAYS_LONG[date.getDay()]} ${date.getDate()} ${ARABIC_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function buildCalendar() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const firstDay = new Date(today);
+  const month1 = today.getMonth();
+  const month2 = new Date(today); month2.setDate(today.getDate() + 13);
+
+  // Show month range in header
+  let monthText = ARABIC_MONTHS[month1] + ' ' + today.getFullYear();
+  if (month2.getMonth() !== month1) {
+    monthText += ' — ' + ARABIC_MONTHS[month2.getMonth()] + ' ' + month2.getFullYear();
+  }
+  document.getElementById('calMonth').textContent = monthText;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  // Pad empty cells before today's weekday (Sun=0)
+  const startDow = firstDay.getDay();
+  for (let i = 0; i < startDow; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for (let offset = 0; offset < 14; offset++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offset);
+
+    const div = document.createElement('div');
+    let cls = 'cal-day';
+    let badge = '';
+
+    if (offset === 0) {
+      cls += ' past';
+      badge = 'اليوم';
+    } else if (AVAILABILITY[offset] === true) {
+      cls += ' available';
+      badge = 'متاح';
+    } else {
+      cls += ' booked';
+      badge = 'ممتلئ';
+    }
+
+    // highlight if already selected
+    if (state.selectedOffset === offset) cls += ' selected';
+
+    div.className = cls;
+    div.innerHTML = `<span class="day-num">${d.getDate()}</span><span class="day-badge">${badge}</span>`;
+
+    if (AVAILABILITY[offset] === true) {
+      div.addEventListener('click', () => selectDay(offset, d, div));
+    }
+
+    grid.appendChild(div);
+  }
+}
+
+function selectDay(offset, date, el) {
+  // Remove previous selection
+  document.querySelectorAll('.cal-day.selected').forEach(d => {
+    d.classList.remove('selected');
+  });
+
+  el.classList.add('selected');
+  state.selectedOffset = offset;
+  state.selectedDate   = new Date(date);
+  state.selectedSlot   = null;
+
+  const btn = document.getElementById('btnStep3');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  btn.style.cursor  = 'pointer';
+}
+
+// ═══════════════════════════════════════════════
+//  TIME SLOTS
+// ═══════════════════════════════════════════════
+function buildSlots() {
+  document.getElementById('selectedDateText').textContent = formatDateArabic(state.selectedDate);
+
+  const pattern = SLOT_MAP[state.selectedOffset] || 'A';
+  const slots   = SLOT_PATTERNS[pattern];
+  const grid    = document.getElementById('slotsGrid');
+  grid.innerHTML = '';
+
+  Object.entries(slots).forEach(([time, avail]) => {
+    const div = document.createElement('div');
+    div.className = 'slot ' + (avail ? 'available' : 'taken');
+    div.innerHTML = `${time}<div class="slot-tag">${avail ? 'متاح' : 'محجوز'}</div>`;
+    if (avail) {
+      div.addEventListener('click', () => selectSlot(time, div));
+    }
+    grid.appendChild(div);
+  });
+}
+
+function selectSlot(time, el) {
+  document.querySelectorAll('.slot.selected').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedSlot = time;
+
+  const btn = document.getElementById('btnStep4');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  btn.style.cursor  = 'pointer';
+}
+
+// ═══════════════════════════════════════════════
+//  STEP NAVIGATION
+// ═══════════════════════════════════════════════
+function goStep2() {
+  if (!validateStep1()) { showToast('يرجى تصحيح الأخطاء أولاً'); return; }
+  buildCalendar();
+  showStep(2);
+}
+
+function goStep3() {
+  if (!state.selectedOffset && state.selectedOffset !== 0) { showToast('يرجى اختيار يوم أولاً'); return; }
+  buildSlots();
+  showStep(3);
+}
+
+function goStep4() {
+  if (!state.selectedSlot) { showToast('يرجى اختيار وقت أولاً'); return; }
+
+  document.getElementById('sum-name').textContent   = state.name;
+  document.getElementById('sum-age').textContent    = state.age + ' سنة';
+  document.getElementById('sum-phone').textContent  = state.phone;
+  document.getElementById('sum-reason').textContent = state.reason;
+  document.getElementById('confirmDate').textContent = formatDateArabic(state.selectedDate);
+  document.getElementById('confirmTime').textContent = '⏰ ' + state.selectedSlot;
+
+  showStep(4);
+}
+
+function goBack(toStep) {
+  showStep(toStep);
+}
+
+// ═══════════════════════════════════════════════
+//  CONFIRM & SUCCESS
+// ═══════════════════════════════════════════════
+function confirmBooking() {
+  const ref = Math.floor(100000 + Math.random() * 900000);
+  document.getElementById('refNum').textContent     = ref;
+  document.getElementById('suc-name').textContent   = state.name;
+  document.getElementById('suc-phone').textContent  = state.phone;
+  document.getElementById('suc-datetime').textContent =
+    formatDateArabic(state.selectedDate) + ' — ' + state.selectedSlot;
+
+  // Hide steps, show success
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-success').style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'none';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  setTimeout(launchConfetti, 300);
+}
+
+function resetAll() {
+  state.step = 1;
+  state.name = state.age = state.phone = state.reason = '';
+  state.selectedOffset = state.selectedDate = state.selectedSlot = null;
+
+  ['inp-name','inp-age','inp-phone','inp-reason'].forEach(id => document.getElementById(id).value = '');
+  ['f-name','f-age','f-phone','f-reason'].forEach(id => setErr(id, false));
+
+  document.getElementById('step-success').style.display = 'none';
+  document.getElementById('progressWrap').style.display = '';
+  showStep(1);
+}
+
+// ═══════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════
+function launchConfetti() {
+  const box    = document.getElementById('confettiBox');
+  const colors = ['#10b981','#0ea5e9','#f59e0b','#ef4444','#8b5cf6','#ec4899','#ffffff'];
+  box.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left  = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width  = (Math.random() * 8 + 5) + 'px';
+    p.style.height = (Math.random() * 12 + 8) + 'px';
+    p.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    p.style.animationDuration = (Math.random() * 2.5 + 2) + 's';
+    p.style.animationDelay    = (Math.random() * 1.5) + 's';
+    box.appendChild(p);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 5000);
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
